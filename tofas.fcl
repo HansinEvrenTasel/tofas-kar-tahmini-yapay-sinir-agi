@@ -1,0 +1,74 @@
+FUNCTION_BLOCK tofas
+
+VAR_INPUT
+    uretim  : REAL;   // yillik uretim (adet)
+    calisan : REAL;   // yillik ortalama calisan (kisi)
+    pazar   : REAL;   // Turkiye toplam otomotiv pazari (adet/yil)
+END_VAR
+
+VAR_OUTPUT
+    kar : REAL;       // yillik net kar (milyar TL)
+END_VAR
+
+FUZZIFY uretim
+    TERM dusuk  := (0, 1) (131645, 1) (277200, 0);
+    TERM normal := (131645, 0) (277200, 1) (420000, 0);
+    TERM yuksek := (277200, 0) (420000, 1);
+END_FUZZIFY
+
+FUZZIFY calisan
+    TERM az   := (4608, 1) (7895, 0);
+    TERM orta := (4608, 0) (7895, 1) (11120, 0);
+    TERM cok  := (7895, 0) (11120, 1);
+END_FUZZIFY
+
+FUZZIFY pazar
+    TERM daralan    := (491947, 1) (951450, 0);
+    TERM normal     := (491947, 0) (951450, 1) (1413898, 0);
+    TERM genisleyen := (951450, 0) (1413898, 1);
+END_FUZZIFY
+
+DEFUZZIFY kar
+    TERM zarar  := (-6.03, 1) (0, 0);
+    TERM dusuk  := (-6.03, 0) (0, 1) (8.35, 0);
+    TERM orta   := (0, 0) (8.35, 1) (23.64, 0);
+    TERM yuksek := (8.35, 0) (23.64, 1);
+    METHOD : MM;
+    DEFAULT := 0;
+END_DEFUZZIFY
+
+RULEBLOCK No1
+    AND  : MIN;
+    ACT  : MIN;
+    ACCU : MAX;
+
+    RULE 1 : IF uretim IS dusuk AND calisan IS az AND pazar IS daralan THEN kar IS dusuk;
+    RULE 2 : IF uretim IS dusuk AND calisan IS az AND pazar IS normal THEN kar IS orta;
+    RULE 3 : IF uretim IS dusuk AND calisan IS az AND pazar IS genisleyen THEN kar IS orta;
+    RULE 4 : IF uretim IS dusuk AND calisan IS orta AND pazar IS daralan THEN kar IS dusuk;
+    RULE 5 : IF uretim IS dusuk AND calisan IS orta AND pazar IS normal THEN kar IS dusuk;
+    RULE 6 : IF uretim IS dusuk AND calisan IS orta AND pazar IS genisleyen THEN kar IS orta;
+    RULE 7 : IF uretim IS dusuk AND calisan IS cok AND pazar IS daralan THEN kar IS zarar;
+    RULE 8 : IF uretim IS dusuk AND calisan IS cok AND pazar IS normal THEN kar IS dusuk;
+    RULE 9 : IF uretim IS dusuk AND calisan IS cok AND pazar IS genisleyen THEN kar IS dusuk;
+    RULE 10 : IF uretim IS normal AND calisan IS az AND pazar IS daralan THEN kar IS dusuk;
+    RULE 11 : IF uretim IS normal AND calisan IS az AND pazar IS normal THEN kar IS orta;
+    RULE 12 : IF uretim IS normal AND calisan IS az AND pazar IS genisleyen THEN kar IS orta;
+    RULE 13 : IF uretim IS normal AND calisan IS orta AND pazar IS daralan THEN kar IS orta;
+    RULE 14 : IF uretim IS normal AND calisan IS orta AND pazar IS normal THEN kar IS orta;
+    RULE 15 : IF uretim IS normal AND calisan IS orta AND pazar IS genisleyen THEN kar IS yuksek;
+    RULE 16 : IF uretim IS normal AND calisan IS cok AND pazar IS daralan THEN kar IS orta;
+    RULE 17 : IF uretim IS normal AND calisan IS cok AND pazar IS normal THEN kar IS orta;
+    RULE 18 : IF uretim IS normal AND calisan IS cok AND pazar IS genisleyen THEN kar IS orta;
+    RULE 19 : IF uretim IS yuksek AND calisan IS az AND pazar IS daralan THEN kar IS dusuk;
+    RULE 20 : IF uretim IS yuksek AND calisan IS az AND pazar IS normal THEN kar IS orta;
+    RULE 21 : IF uretim IS yuksek AND calisan IS az AND pazar IS genisleyen THEN kar IS orta;
+    RULE 22 : IF uretim IS yuksek AND calisan IS orta AND pazar IS daralan THEN kar IS orta;
+    RULE 23 : IF uretim IS yuksek AND calisan IS orta AND pazar IS normal THEN kar IS orta;
+    RULE 24 : IF uretim IS yuksek AND calisan IS orta AND pazar IS genisleyen THEN kar IS yuksek;
+    RULE 25 : IF uretim IS yuksek AND calisan IS cok AND pazar IS daralan THEN kar IS yuksek;
+    RULE 26 : IF uretim IS yuksek AND calisan IS cok AND pazar IS normal THEN kar IS yuksek;
+    RULE 27 : IF uretim IS yuksek AND calisan IS cok AND pazar IS genisleyen THEN kar IS yuksek;
+END_RULEBLOCK
+
+END_FUNCTION_BLOCK
